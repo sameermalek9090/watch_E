@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - WATCH_E{% endblock %}
+
+{% block content %}
+<!-- RM Product Detail Layout -->
+<div class="bg-black min-h-screen transition-colors duration-300">
+    <div class="max-w-[1600px] mx-auto">
+        <div class="flex flex-col md:flex-row border-b border-white/10">
+            
+            <!-- Sticky Image Gallery (Left Side) -->
+            <div class="w-full md:w-1/2 lg:w-[60%] md:border-r border-white/10 bg-[#050505] relative overflow-hidden">
+                <!-- Background subtle element -->
+                <div class="absolute inset-0 z-0 opacity-30 pointer-events-none mix-blend-luminosity">
+                    <div class="absolute w-full h-full border border-white/5 top-10 left-10 scale-[1.2] rotate-12"></div>
+                </div>
+
+                <div class="sticky top-[80px] md:top-[153px] h-[calc(100vh-153px)] flex flex-col justify-center items-center p-8 md:p-16 relative z-10" x-data="{ activeImage: 0 }">
+                    
+                    <!-- Main Image -->
+                    <div class="w-full max-w-[600px] h-full max-h-[700px] relative mb-10 fade-up">
+                        {% if product.images.all %}
+                            {% for image in product.images.all %}
+                            <img src="{{ image.image.url }}" alt="{{ product.name }}" class="absolute inset-0 w-full h-full object-contain filter drop-shadow-2xl transition-opacity duration-500" x-show="activeImage === {{ forloop.counter0 }}">
+                            {% endfor %}
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="{{ product.name }}" class="w-full h-full object-contain filter drop-shadow-2xl mix-blend-luminosity">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Thumbnails -->
+                    {% if product.images.count > 1 %}
+                    <div class="flex justify-center gap-6 fade-up" style="animation-delay: 0.2s;">
+                        {% for image in product.images.all %}
+                        <button @click="activeImage = {{ forloop.counter0 }}" class="w-20 h-20 border transition-all duration-300 bg-black" :class="activeImage === {{ forloop.counter0 }} ? 'border-[#E60000]' : 'border-white/10 hover:border-white/30'">
+                            <img src="{{ image.image.url }}" class="w-full h-full object-contain p-2">
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Product Info (Right Side) -->
+            <div class="w-full md:w-1/2 lg:w-[40%] bg-black">
+                <div class="px-8 py-16 md:p-16 max-w-xl mx-auto md:mx-0 relative">
+                    
+                    <!-- Header -->
+                    <div class="mb-12 fade-up">
+                        <p class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">{{ product.category.name|default:"CALIBRE" }}</p>
+                        <h1 class="text-4xl md:text-6xl font-serif text-white mb-4 uppercase tracking-[0.1em]">{{ product.name }}</h1>
+                        <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em]">{{ product.brand.name }}</p>
+                    </div>
+
+                    <!-- Price and Form -->
+                    <div class="mb-16 fade-up" style="animation-delay: 0.1s;">
+                        <p class="text-3xl font-serif text-white mb-10 tracking-widest">${{ product.price }}</p>
+                        
+                        <form action="{% url 'store:add_to_cart' product.id %}" method="POST" @submit.prevent="
+                                const form = $el;
+                                fetch(form.action, {
+                                    method: 'POST',
+                                    body: new FormData(form),
+                                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                                }).then(res => {
+                                    if(res.ok) {
+                                        $dispatch('notify', {type: 'success', message: 'CALIBRE ADDED TO BAG'});
+                                        cartOpen = true;
+                                    }
+                                })
+                            ">
+                            {% csrf_token %}
+                            <div class="flex flex-col sm:flex-row gap-6 mb-8">
+                                <div class="w-full sm:w-1/3 relative group">
+                                    <label class="absolute -top-3 left-0 bg-black px-1 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 group-focus-within:text-[#E60000] transition-colors z-10">QTY</label>
+                                    <select name="quantity" class="w-full bg-transparent border border-white/20 p-4 text-white font-medium text-sm focus:ring-0 focus:border-[#E60000] transition-colors appearance-none relative z-0">
+                                        <option value="1" class="bg-black">1</option>
+                                        <option value="2" class="bg-black">2</option>
+                                        <option value="3" class="bg-black">3</option>
+                                    </select>
+                                </div>
+                                <div class="w-full sm:w-2/3 flex items-end">
+                                    {% if product.stock > 0 %}
+                                    <button type="submit" class="btn-rm-solid w-full">ADD TO BAG</button>
+                                    {% else %}
+                                    <button type="button" disabled class="w-full bg-[#111] text-gray-600 py-4 text-[10px] font-black uppercase tracking-[0.2em] border border-white/5 cursor-not-allowed">UNAVAILABLE</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="flex items-center gap-8 mt-8 border-t border-white/10 pt-8">
+                            <form action="{% url 'users:add_to_wishlist' product.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-[#E60000] transition-colors group">
+                                    <i data-feather="heart" class="w-4 h-4 group-hover:text-[#E60000] transition-colors"></i> ADD TO WISHLIST
+                                </button>
+                            </form>
+                            <a href="{% url 'store:contact' %}" class="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-white transition-colors">
+                                <i data-feather="map-pin" class="w-4 h-4"></i> FIND BOUTIQUE
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Description Accordion -->
+                    <div class="border-t border-white/10 fade-up" style="animation-delay: 0.2s;" x-data="{ descOpen: true, specsOpen: false }">
+                        <!-- Model Features -->
+                        <div class="border-b border-white/10">
+                            <button @click="descOpen = !descOpen" class="w-full py-6 flex justify-between items-center text-left group">
+                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-white group-hover:text-[#E60000] transition-colors">CALIBRE DETAILS</span>
+                                <i data-feather="plus" class="w-4 h-4 text-gray-500 transform transition-transform group-hover:text-[#E60000]" :class="descOpen ? 'rotate-45' : ''"></i>
+                            </button>
+                            <div x-show="descOpen" x-collapse>
+                                <div class="pb-8 text-gray-400 font-medium text-sm leading-relaxed">
+                                    {{ product.description|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Technical Details -->
+                        <div class="border-b border-white/10">
+                            <button @click="specsOpen = !specsOpen" class="w-full py-6 flex justify-between items-center text-left group">
+                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-white group-hover:text-[#E60000] transition-colors">TECHNICAL SPECIFICATIONS</span>
+                                <i data-feather="plus" class="w-4 h-4 text-gray-500 transform transition-transform group-hover:text-[#E60000]" :class="specsOpen ? 'rotate-45' : ''"></i>
+                            </button>
+                            <div x-show="specsOpen" x-collapse x-cloak>
+                                <div class="pb-8">
+                                    <ul class="space-y-6">
+                                        <li class="flex flex-col">
+                                            <span class="text-[#E60000] text-[8px] font-black uppercase tracking-[0.3em] mb-1">REFERENCE</span>
+                                            <span class="text-white font-medium text-sm tracking-wider">{{ product.sku|default:"N/A" }}</span>
+                                        </li>
+                                        <li class="flex flex-col">
+                                            <span class="text-[#E60000] text-[8px] font-black uppercase tracking-[0.3em] mb-1">BRAND</span>
+                                            <span class="text-white font-medium text-sm tracking-wider">{{ product.brand.name }}</span>
+                                        </li>
+                                        <li class="flex flex-col">
+                                            <span class="text-[#E60000] text-[8px] font-black uppercase tracking-[0.3em] mb-1">MATERIAL</span>
+                                            <span class="text-white font-medium text-sm tracking-wider">CARBON TPT® / TITANIUM</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Discover More Section -->
+<div class="bg-[#050505] py-32 border-t border-white/5">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 text-center fade-up">
+        <h2 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">EXPLORE FURTHER</h2>
+        <h3 class="text-3xl md:text-5xl font-serif text-white mb-12">DISCOVER THE UNIVERSE</h3>
+        <div class="flex flex-col sm:flex-row justify-center gap-6">
+            <a href="{% url 'store:product_list' %}" class="btn-rm text-center">ALL CALIBRES</a>
+            <a href="{% url 'store:about' %}" class="btn-rm text-center">OUR PARTNERS</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}YOUR BAG | WATCH_E{% endblock %}
+
+{% block content %}
+<div class="bg-black min-h-screen py-16 md:py-24 border-t border-white/5">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-16 border-b border-white/10 pb-8 flex flex-col md:flex-row md:items-end justify-between fade-up">
+            <div>
+                <p class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">SHOPPING BAG</p>
+                <h1 class="text-4xl md:text-5xl font-serif text-white uppercase tracking-wider">YOUR SELECTION</h1>
+            </div>
+            <div class="mt-6 md:mt-0">
+                <a href="{% url 'store:product_list' %}" class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-white flex items-center gap-3 transition-colors">
+                    <i data-feather="arrow-left" class="w-4 h-4"></i> CONTINUE DISCOVERING
+                </a>
+            </div>
+        </div>
+
+        {% if cart_items %}
+        <div class="flex flex-col lg:flex-row gap-16">
+            
+            <!-- Cart Items -->
+            <div class="w-full lg:w-2/3">
+                <div class="space-y-8">
+                    {% for item in cart_items %}
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-8 py-8 border-b border-white/5 fade-up" style="animation-delay: {{ forloop.counter }}00ms;">
+                        <!-- Product Image -->
+                        <a href="{% url 'store:product_detail' item.product.slug %}" class="w-full sm:w-48 h-48 bg-[#050505] border border-white/10 flex items-center justify-center p-4 group relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-b from-[#111] to-black opacity-50 transition-opacity"></div>
+                            {% if item.product.images.first %}
+                            <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500 filter drop-shadow-xl">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="{{ item.product.name }}" class="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-500 mix-blend-luminosity group-hover:mix-blend-normal">
+                            {% endif %}
+                        </a>
+                        
+                        <!-- Product Info & Controls -->
+                        <div class="flex-1 w-full flex flex-col h-full justify-between">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <p class="text-[9px] font-black uppercase tracking-[0.2em] text-[#E60000] mb-2">{{ item.product.brand.name }}</p>
+                                    <a href="{% url 'store:product_detail' item.product.slug %}" class="text-xl font-serif font-black text-white hover:text-[#E60000] transition-colors block mb-2 uppercase tracking-wide">{{ item.product.name }}</a>
+                                    <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">SKU: {{ item.product.sku|default:"N/A" }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xl font-serif text-white tracking-wider">${{ item.product.price }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-end justify-between mt-8">
+                                <form action="{% url 'store:update_cart' item.product.id %}" method="POST" class="flex items-center gap-4">
+                                    {% csrf_token %}
+                                    <div class="flex flex-col">
+                                        <label class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2">QTY</label>
+                                        <div class="flex items-center border border-white/20 bg-black">
+                                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="w-16 py-2 bg-transparent text-center text-sm font-bold border-0 focus:ring-0 text-white appearance-none" onchange="this.form.submit()">
+                                        </div>
+                                    </div>
+                                </form>
+                                
+                                <form action="{% url 'store:remove_from_cart' item.product.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500 hover:text-[#E60000] transition-colors flex items-center gap-1 border-b border-transparent hover:border-[#E60000] pb-1">
+                                        <i data-feather="x" class="w-3 h-3"></i> REMOVE
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="w-full lg:w-1/3 fade-up" style="animation-delay: 0.3s;">
+                <div class="bg-[#050505] border border-white/10 p-8 md:p-10 sticky top-[120px] md:top-[160px]">
+                    <h2 class="text-lg font-serif font-black text-white uppercase tracking-wider mb-8 pb-4 border-b border-white/10">ORDER SUMMARY</h2>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex justify-between text-xs font-black uppercase tracking-wider text-gray-400">
+                            <span>SUBTOTAL</span>
+                            <span class="font-serif text-white">${{ total_price }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-black uppercase tracking-wider text-gray-400">
+                            <span>SHIPPING</span>
+                            <span class="text-green-500">COMPLIMENTARY</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-xl font-serif text-white border-t border-white/10 pt-6 mb-8 tracking-wider">
+                        <span class="font-black">TOTAL</span>
+                        <span>${{ total_price }}</span>
+                    </div>
+                    
+                    <a href="{% url 'store:checkout' %}" class="btn-rm-solid w-full text-center block py-4 shadow-2xl">PROCEED TO SECURE CHECKOUT</a>
+                    
+                    <div class="text-center mt-6">
+                        <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest flex items-center justify-center gap-2">
+                            <i data-feather="lock" class="w-3 h-3"></i> SECURE TRANSACTION
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        {% else %}
+        <!-- Empty Cart State -->
+        <div class="py-24 text-center max-w-2xl mx-auto fade-up">
+            <svg class="w-20 h-20 text-[#E60000] mx-auto mb-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h2 class="text-3xl font-serif text-white mb-6 uppercase tracking-wider">YOUR BAG IS EMPTY</h2>
+            <p class="text-gray-500 font-medium mb-10 text-sm md:text-base leading-relaxed">WE INVITE YOU TO DISCOVER OUR COLLECTION OF HIGH-PERFORMANCE TIMEPIECES.</p>
+            <a href="{% url 'store:product_list' %}" class="btn-rm-solid px-12">DISCOVER CALIBRES</a>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

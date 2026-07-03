@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}WORLD OF WATCH_E - BORN ON THE TRACK{% endblock %}
+
+{% block content %}
+<!-- RM World Hero -->
+<div class="relative h-[80vh] min-h-[700px] w-full overflow-hidden bg-black mt-[-80px] md:mt-[-153px] flex items-center justify-center">
+    <div class="absolute inset-0 z-0 opacity-40">
+        <img src="https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Watchmaking" class="w-full h-full object-cover mix-blend-luminosity">
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 text-center px-4 fade-up max-w-4xl mx-auto mt-20">
+        <h2 class="text-[#E60000] text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-6">PHILOSOPHY</h2>
+        <h1 class="text-5xl md:text-8xl font-serif text-white mb-8 leading-[0.9] uppercase tracking-[0.05em]">
+            A RACING MACHINE<br>ON THE WRIST.
+        </h1>
+        <p class="text-sm text-gray-400 font-medium max-w-2xl mx-auto tracking-widest uppercase leading-loose">
+            BORN FROM A PASSION FOR MOTORSPORT, AERONAUTICS, AND UNCOMPROMISING TECHNICAL EXCELLENCE.
+        </p>
+    </div>
+</div>
+
+<!-- Intro Section -->
+<div class="bg-black py-24 md:py-32 border-t border-white/5 relative">
+    <div class="absolute top-0 right-0 w-1/2 h-full opacity-5 pointer-events-none">
+        <div class="w-full h-full border-l border-white/20 transform skew-x-12"></div>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center fade-up relative z-10">
+        <h2 class="text-3xl md:text-5xl font-serif text-white mb-10 leading-tight tracking-[0.1em] uppercase">
+            NO COMPROMISES.<br>NO LIMITS.
+        </h2>
+        <p class="text-sm text-gray-400 font-medium leading-relaxed mb-16 max-w-3xl mx-auto">
+            FROM THE VERY FIRST CONCEPT, WATCH_E SOUGHT TO APPLY THE EXTREME ENGINEERING PRINCIPLES FOUND IN AEROSPACE AND FORMULA 1 TO THE WORLD OF HAUTE HORLOGERIE. EVERY COMPONENT, NO MATTER HOW SMALL, IS DESIGNED FOR MAXIMUM PERFORMANCE UNDER EXTREME FORCES.
+        </p>
+        <div class="w-[1px] h-24 bg-[#E60000] mx-auto"></div>
+    </div>
+</div>
+
+<!-- Craftsmanship Feature 1 -->
+<div class="bg-[#050505] py-0 border-t border-white/5">
+    <div class="flex flex-col md:flex-row min-h-[700px]">
+        <div class="w-full md:w-1/2 relative h-[500px] md:h-auto fade-up overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Master Watchmaker" class="absolute inset-0 w-full h-full object-cover filter contrast-125 mix-blend-luminosity hover:scale-105 transition-all duration-1000">
+        </div>
+        <div class="w-full md:w-1/2 flex items-center p-12 md:p-24 fade-up" style="animation-delay: 0.2s;">
+            <div class="max-w-md">
+                <h3 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">EXTREME ENGINEERING</h3>
+                <h2 class="text-4xl md:text-5xl font-serif text-white mb-8 tracking-[0.1em] uppercase">MASTERING CALIBRES</h2>
+                <p class="text-gray-400 font-medium text-sm leading-relaxed mb-10">
+                    OUR CALIBRES ARE SUSPENDED WITHIN THE CASE TO WITHSTAND SHOCKS OF UP TO 10,000 G'S. EVERY GEAR, BRIDGE, AND ROTOR IS SKELETONIZED TO REDUCE WEIGHT WHILE MAINTAINING ABSOLUTE RIGIDITY, DRAWING DIRECT INSPIRATION FROM RACING CAR CHASSIS.
+                </p>
+                <a href="{% url 'store:product_list' %}" class="btn-rm text-[10px]">
+                    DISCOVER CALIBRES
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Craftsmanship Feature 2 -->
+<div class="bg-black py-0 border-t border-white/5">
+    <div class="flex flex-col md:flex-row-reverse min-h-[700px]">
+        <div class="w-full md:w-1/2 relative h-[500px] md:h-auto fade-up overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Materials" class="absolute inset-0 w-full h-full object-cover filter contrast-125 mix-blend-luminosity hover:scale-105 transition-all duration-1000">
+        </div>
+        <div class="w-full md:w-1/2 flex items-center p-12 md:p-24 fade-up" style="animation-delay: 0.2s;">
+            <div class="max-w-md ml-auto text-right">
+                <h3 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">AEROSPACE MATERIALS</h3>
+                <h2 class="text-4xl md:text-5xl font-serif text-white mb-8 tracking-[0.1em] uppercase">CARBON TPT®</h2>
+                <p class="text-gray-400 font-medium text-sm leading-relaxed mb-10">
+                    WE REFUSE TO RELY SOLELY ON TRADITIONAL METALS. BY PIONEERING THE USE OF CARBON TPT®, QUARTZ TPT®, AND GRADE 5 TITANIUM IN WATCHMAKING, WE HAVE CREATED TIMEPIECES THAT ARE NEARLY INDESTRUCTIBLE YET LIGHTER THAN EVER THOUGHT POSSIBLE.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formula 1 Partnership -->
+<div class="relative py-40 bg-black overflow-hidden flex items-center justify-center text-center">
+    <div class="absolute inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Racing Partner" class="w-full h-full object-cover opacity-20 mix-blend-luminosity filter contrast-150">
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black"></div>
+    </div>
+    
+    <div class="relative z-10 max-w-4xl mx-auto px-4 fade-up">
+        <div class="w-24 h-24 border border-[#E60000] flex items-center justify-center mx-auto mb-10 transform rotate-45">
+            <div class="transform -rotate-45 text-[#E60000]">
+                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"></path>
+                </svg>
+            </div>
+        </div>
+        <h2 class="text-4xl md:text-6xl font-serif text-white mb-8 uppercase tracking-[0.1em]">TESTED ON TRACK</h2>
+        <p class="text-gray-400 mb-12 font-medium text-sm leading-relaxed tracking-wider uppercase">
+            OUR WATCHES ARE NOT DESIGNED TO SIT IN SAFES. THEY ARE WORN BY CHAMPIONS DURING COMPETITION. FROM THE COCKPIT OF A FORMULA 1 CAR TO THE CLAY COURTS OF ROLAND GARROS, EVERY MODEL IS TESTED UNDER THE MOST EXTREME CONDITIONS KNOWN TO MAN.
+        </p>
+        <a href="{% url 'store:product_list' %}" class="btn-rm-solid">EXPLORE THE COLLECTION</a>
+    </div>
+</div>
+{% endblock %}

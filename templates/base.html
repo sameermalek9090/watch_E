@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Watch_E | A Racing Machine on the Wrist{% endblock %}</title>
+    <meta name="description" content="Premium luxury watch store.">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ui.css' %}">
+    <!-- Richard Mille uses technical, modern sans-serif fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        :root {
+            --rm-red: #E60000;
+            --rm-dark: #000000;
+            --rm-light: #ffffff;
+            --rm-gray: #1a1a1a;
+        }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--rm-dark); color: var(--rm-light); }
+        .font-serif { font-family: 'Rajdhani', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+        
+        .dark body { @apply bg-black text-white; }
+        
+        /* Minimalist Nav */
+        .glass-nav { background: rgba(255, 255, 255, 0.95); border-bottom: 1px solid #eaeaea; }
+        .dark .glass-nav { background: rgba(17, 17, 17, 0.95); border-bottom: 1px solid #222; }
+        
+        /* Ultra-smooth scrolling */
+        html { scroll-behavior: smooth; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--rm-dark); }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--rm-red); }
+        
+        /* Premium Animations */
+        .fade-up { animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .fade-in { animation: fadeIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .hover-scale { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .hover-scale:hover { transform: scale(1.05); }
+        
+        /* Buttons - RM Style (Sharp, Technical) */
+        .btn-rm { @apply inline-flex items-center justify-center px-10 py-4 text-xs font-black uppercase tracking-[0.2em] text-white transition-all duration-300 relative overflow-hidden; background-color: transparent; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-rm::before { content: ''; position: absolute; top: 0; left: 0; width: 0%; height: 100%; background-color: var(--rm-red); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: -1; }
+        .btn-rm:hover::before { width: 100%; }
+        .btn-rm:hover { border-color: var(--rm-red); }
+        
+        .btn-rm-solid { @apply inline-flex items-center justify-center px-10 py-4 text-xs font-black uppercase tracking-[0.2em] text-white transition-all duration-300; background-color: var(--rm-red); border: 1px solid var(--rm-red); }
+        .btn-rm-solid:hover { background-color: white; color: black; border-color: white; }
+
+        .text-rm-red { color: var(--rm-red); }
+        .bg-rm-red { background-color: var(--rm-red); }
+        
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#E60000] selection:text-white transition-colors duration-500 bg-black text-white dark:bg-black dark:text-white" x-data="{ cartOpen: false, searchOpen: false }">
+
+    <!-- Global Toast Notification System -->
+    <div x-data="{ toasts: [] }" x-init="
+        {% if messages %}
+            {% for message in messages %}
+                toasts.push({ type: '{{ message.tags }}', message: '{{ message|escapejs }}' });
+                setTimeout(() => { toasts.shift() }, 3500);
+            {% endfor %}
+        {% endif %}
+    " @notify.window="toasts.push($event.detail); setTimeout(() => { toasts.shift() }, 3500)" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none">
+        <template x-for="(toast, index) in toasts" :key="index">
+            <div x-show="true" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="bg-[#111] border-l-4 border-[#E60000] px-6 py-4 flex items-center gap-3 text-sm font-black uppercase tracking-[0.1em] text-white shadow-2xl pointer-events-auto">
+                <i :data-feather="toast.type === 'success' ? 'check-square' : 'info'" class="w-4 h-4 text-[#E60000]"></i>
+                <span x-text="toast.message"></span>
+            </div>
+        </template>
+    </div>
+
+    <!-- Top Utility Bar -->
+    <div class="hidden md:block bg-black text-[10px] font-black tracking-[0.2em] uppercase border-b border-white/10 py-3">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-end items-center gap-8 text-gray-400 font-bold">
+            <a href="{% url 'store:contact' %}" class="hover:text-white transition-colors">Boutiques</a>
+            {% if request.user.is_authenticated %}
+                {% if request.user.is_staff %}
+                    <a href="{% url 'dashboard:home' %}" class="hover:text-white transition-colors text-[#E60000]">Admin Dashboard</a>
+                {% endif %}
+                <a href="{% url 'users:profile' %}" class="hover:text-white transition-colors">My Collection</a>
+                <a href="{% url 'users:logout' %}" class="hover:text-white transition-colors text-red-500">Sign Out</a>
+            {% else %}
+                <a href="{% url 'users:login' %}" class="hover:text-white transition-colors">Sign In</a>
+                <a href="{% url 'users:register' %}" class="hover:text-white transition-colors">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <nav x-data="{ mobileMenuOpen: false }" class="fixed w-full z-50 transition-all duration-300 top-0 md:top-[41px] bg-black/80 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 md:h-28">
+                
+                <!-- Left Nav (Desktop) -->
+                <div class="hidden md:flex space-x-12 items-center w-1/3">
+                    <a href="{% url 'store:product_list' %}" class="text-[11px] font-black uppercase tracking-[0.2em] text-gray-300 hover:text-white transition-colors py-2 relative group">
+                        COLLECTIONS
+                        <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-[#E60000] transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="{% url 'store:about' %}" class="text-[11px] font-black uppercase tracking-[0.2em] text-gray-300 hover:text-white transition-colors py-2 relative group">
+                        BRAND
+                        <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-[#E60000] transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                </div>
+
+                <!-- Center Logo -->
+                <div class="flex-shrink-0 flex items-center justify-center w-1/3">
+                    <a href="{% url 'store:home' %}" class="flex flex-col items-center group">
+                        <span class="font-serif text-3xl md:text-4xl font-black tracking-[0.15em] text-white uppercase">WATCH_E</span>
+                    </a>
+                </div>
+
+                <!-- Right Nav -->
+                <div class="hidden md:flex items-center justify-end space-x-10 w-1/3">
+                    <button @click="searchOpen = true" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-gray-300 hover:text-white transition-colors group">
+                        <i data-feather="search" class="w-4 h-4 group-hover:text-[#E60000] transition-colors"></i> SEARCH
+                    </button>
+                    <button @click="cartOpen = true" class="text-gray-300 hover:text-white transition-colors relative group">
+                        <i data-feather="shopping-bag" class="w-5 h-5 group-hover:text-[#E60000] transition-colors"></i>
+                        <span class="absolute -top-2 -right-2 bg-[#E60000] text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">{{ cart_item_count|default:0 }}</span>
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-6">
+                    <button @click="cartOpen = true" class="text-gray-300 hover:text-white relative group">
+                        <i data-feather="shopping-bag" class="w-5 h-5 group-hover:text-[#E60000] transition-colors"></i>
+                        {% if cart_item_count > 0 %}
+                        <span class="absolute -top-2 -right-2 bg-[#E60000] text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">{{ cart_item_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-gray-300 hover:text-white">
+                        <i data-feather="menu" x-show="!mobileMenuOpen" class="w-6 h-6"></i>
+                        <i data-feather="x" x-show="mobileMenuOpen" class="w-6 h-6" x-cloak></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div x-show="mobileMenuOpen" class="md:hidden fixed inset-0 z-40 bg-black pt-24 border-t border-white/10" x-cloak
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="px-6 space-y-8 text-center mt-12 text-white">
+                <a href="{% url 'store:product_list' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">WATCHES</a>
+                <a href="{% url 'store:about' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">WORLD OF WATCH_E</a>
+                <a href="{% url 'store:contact' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">FIND A BOUTIQUE</a>
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                        <a href="{% url 'dashboard:home' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors text-[#E60000]">ADMIN DASHBOARD</a>
+                    {% endif %}
+                    <a href="{% url 'users:profile' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">MY COLLECTION</a>
+                    <a href="{% url 'users:logout' %}" class="block text-2xl font-serif font-bold text-red-500 hover:text-red-600 transition-colors">SIGN OUT</a>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">SIGN IN</a>
+                    <a href="{% url 'users:register' %}" class="block text-2xl font-serif font-bold hover:text-[#E60000] transition-colors">REGISTER</a>
+                {% endif %}
+                
+                <div class="flex justify-center space-x-6 pt-12 border-t border-white/10">
+                    <button @click="searchOpen = true; mobileMenuOpen = false" class="hover:text-[#E60000] flex items-center gap-2 text-sm font-bold uppercase tracking-widest transition-colors"><i data-feather="search" class="w-4 h-4"></i> SEARCH</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Fullscreen Search Overlay -->
+    <div x-show="searchOpen" x-cloak class="fixed inset-0 z-[100] bg-black/95 flex flex-col transition-opacity backdrop-blur-lg"
+         x-transition:enter="ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+         x-transition:leave="ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1">
+            <div class="flex justify-between items-center mb-16">
+                <div class="w-8"></div> <!-- Spacer -->
+                <span class="font-serif text-2xl font-black tracking-[0.15em] text-[#E60000] uppercase">SEARCH</span>
+                <button @click="searchOpen = false" class="text-gray-500 hover:text-white transition-colors"><i data-feather="x" class="w-8 h-8"></i></button>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <form action="{% url 'store:product_list' %}" method="GET">
+                    <div class="relative border-b-2 border-white/20 focus-within:border-[#E60000] transition-colors pb-4">
+                        <input type="text" name="q" value="{{ query|default:'' }}" class="w-full bg-transparent border-0 text-3xl md:text-5xl font-serif text-center focus:ring-0 placeholder-gray-500 text-white" placeholder="What are you looking for?">
+                    </div>
+                </form>
+                
+                <div class="mt-16 text-center">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-8">Suggested</h4>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="{% url 'store:product_list' %}?q=Submariner" class="px-6 py-2 border border-white/10 rounded-full text-sm font-medium hover:border-[#E60000] hover:text-[#E60000] transition">Submariner</a>
+                        <a href="{% url 'store:product_list' %}?q=Speedmaster" class="px-6 py-2 border border-white/10 rounded-full text-sm font-medium hover:border-[#E60000] hover:text-[#E60000] transition">Speedmaster</a>
+                        <a href="{% url 'store:product_list' %}?q=Nautilus" class="px-6 py-2 border border-white/10 rounded-full text-sm font-medium hover:border-[#E60000] hover:text-[#E60000] transition">Nautilus</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimalist Cart Drawer -->
+    <div x-show="cartOpen" x-cloak class="fixed inset-0 z-[120] overflow-hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" @click="cartOpen = false" x-show="cartOpen" x-transition.opacity></div>
+        <div class="fixed inset-y-0 right-0 max-w-md w-full flex">
+            <div class="w-full h-full bg-[#111] shadow-2xl flex flex-col transform transition ease-out duration-500 border-l border-white/10" x-show="cartOpen" x-transition:enter="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="translate-x-0" x-transition:leave-end="translate-x-full">
+                <div class="px-8 py-8 flex items-center justify-between border-b border-white/10 bg-black">
+                    <h2 class="text-2xl font-serif font-black text-white uppercase tracking-widest">BAG ({{ cart_item_count|default:0 }})</h2>
+                    <button @click="cartOpen = false" class="text-gray-500 hover:text-white transition-colors"><i data-feather="x" class="w-6 h-6"></i></button>
+                </div>
+                
+                {% if cart_items %}
+                <!-- Cart Items List -->
+                <div class="flex-1 overflow-y-auto p-8 space-y-6">
+                    {% for item in cart_items %}
+                    <div class="flex gap-4 pb-6 border-b border-white/5 items-center">
+                        <div class="w-20 h-20 bg-black border border-white/10 p-2 flex-shrink-0 flex items-center justify-center">
+                            {% if item.product.images.first %}
+                            <img src="{{ item.product.images.first.image.url }}" class="w-full h-full object-contain filter drop-shadow-md">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="w-full h-full object-contain mix-blend-luminosity">
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-white truncate">
+                                <a href="{% url 'store:product_detail' item.product.slug %}" class="hover:text-[#E60000] transition-colors">{{ item.product.name }}</a>
+                            </h4>
+                            <p class="text-[9px] text-[#E60000] font-black tracking-widest uppercase mt-1">{{ item.product.brand.name }}</p>
+                            <p class="text-xs text-gray-400 mt-1">Qty: {{ item.quantity }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-serif text-white font-bold">${{ item.product.price }}</p>
+                            <form action="{% url 'store:remove_from_cart' item.product.id %}" method="POST" class="mt-2">
+                                {% csrf_token %}
+                                <button type="submit" class="text-[9px] font-black text-gray-500 hover:text-red-500 uppercase tracking-widest">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Drawer Footer -->
+                <div class="p-8 border-t border-white/10 bg-black">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xs font-black uppercase tracking-[0.2em] text-gray-400">Total</span>
+                        <span class="font-serif text-white text-lg font-black">${{ total_price }}</span>
+                    </div>
+                    <div class="space-y-4">
+                        <a href="{% url 'store:cart' %}" class="btn-rm w-full text-center block py-4 bg-white/5 hover:bg-white/10">VIEW BAG</a>
+                        <a href="{% url 'store:checkout' %}" class="btn-rm-solid w-full text-center block py-4">CHECKOUT</a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="flex-1 overflow-y-auto p-8 flex flex-col items-center justify-center text-center">
+                    <svg class="w-16 h-16 text-gray-800 mb-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <p class="text-sm font-bold uppercase tracking-widest mb-8 text-gray-500">Your bag is empty.</p>
+                    <a href="{% url 'store:product_list' %}" @click="cartOpen = false" class="btn-rm w-full">DISCOVER</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-20 md:pt-[153px] min-h-screen">
+        {% block content %}
+        {% endblock content %}
+    </main>
+
+    <!-- RM Style Footer -->
+    <footer class="bg-[#0a0a0a] border-t border-white/10 pt-24 pb-12">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start mb-20 border-b border-white/10 pb-20">
+                <div class="mb-12 md:mb-0 text-center md:text-left">
+                    <h3 class="font-serif text-4xl font-black text-white tracking-[0.15em] uppercase mb-6">WATCH_E</h3>
+                    <p class="text-sm text-gray-400 max-w-md leading-relaxed font-medium">A RACING MACHINE ON THE WRIST. uncompromising innovation and extreme technical prowess.</p>
+                </div>
+                <div class="flex gap-6 mx-auto md:mx-0">
+                    <a href="#" class="w-12 h-12 flex items-center justify-center border border-white/20 hover:border-[#E60000] hover:text-[#E60000] hover:bg-white/5 transition-all duration-300"><i data-feather="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="w-12 h-12 flex items-center justify-center border border-white/20 hover:border-[#E60000] hover:text-[#E60000] hover:bg-white/5 transition-all duration-300"><i data-feather="youtube" class="w-5 h-5"></i></a>
+                    <a href="#" class="w-12 h-12 flex items-center justify-center border border-white/20 hover:border-[#E60000] hover:text-[#E60000] hover:bg-white/5 transition-all duration-300"><i data-feather="twitter" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">
+                <div>
+                    <h4 class="font-black text-xs uppercase tracking-[0.2em] mb-8 text-white">COLLECTIONS</h4>
+                    <ul class="space-y-4 text-xs font-bold tracking-wider text-gray-500 uppercase">
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">ALL WATCHES</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">NEW ARRIVALS</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">LIMITED EDITIONS</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-black text-xs uppercase tracking-[0.2em] mb-8 text-white">THE BRAND</h4>
+                    <ul class="space-y-4 text-xs font-bold tracking-wider text-gray-500 uppercase">
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">ABOUT WATCH_E</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">PARTNERS</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">TECHNICAL EXCELLENCE</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-black text-xs uppercase tracking-[0.2em] mb-8 text-white">BOUTIQUES</h4>
+                    <ul class="space-y-4 text-xs font-bold tracking-wider text-gray-500 uppercase">
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">FIND A BOUTIQUE</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">SERVICES</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-black text-xs uppercase tracking-[0.2em] mb-8 text-white">LEGAL</h4>
+                    <ul class="space-y-4 text-xs font-bold tracking-wider text-gray-500 uppercase">
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">TERMS OF USE</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">PRIVACY POLICY</a></li>
+                        <li><a href="#" class="hover:text-[#E60000] transition-colors">COOKIES</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">
+                <p>&copy; 2026 WATCH_E. ALL RIGHTS RESERVED.</p>
+            </div>
+
+    <script>
+        // Check for saved theme
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        feather.replace();
+    </script>
+    <div class="page-transition"></div>
+    <!-- GSAP for premium animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="" crossorigin="anonymous" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" integrity="" crossorigin="anonymous" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollSmoother.min.js" integrity="" crossorigin="anonymous" defer></script>
+    <script src="{% static 'js/site.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

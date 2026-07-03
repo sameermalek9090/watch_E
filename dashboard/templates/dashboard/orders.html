@@ -1,0 +1,101 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Orders | Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-serif font-bold text-white mb-2">Orders Management</h1>
+        <p class="text-gray-400">Track and fulfill customer orders.</p>
+    </div>
+    <div class="flex gap-3">
+        <a href="{% url 'dashboard:export_orders_csv' %}" class="glass-panel px-4 py-2 text-sm text-white hover:text-gold transition-colors flex items-center gap-2 rounded-lg">
+            <i class="ri-download-2-line"></i> Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="glass-panel rounded-2xl overflow-hidden relative">
+    <form method="GET" action="{% url 'dashboard:orders' %}" class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+        <div class="flex items-center bg-black/50 border border-white/10 rounded-lg px-3 py-2 focus-within:border-gold transition-colors w-64">
+            <i class="ri-search-line text-gray-400"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search orders..." class="bg-transparent border-none outline-none text-sm text-white ml-2 w-full placeholder-gray-500">
+        </div>
+        
+        <div class="flex gap-2">
+            <input type="hidden" name="status" value="{{ status_filter }}" id="status-filter">
+            <button type="button" onclick="document.getElementById('status-filter').value='All'; this.form.submit()" class="px-4 py-2 text-sm {% if status_filter == 'All' %}bg-gold/20 text-gold border-gold{% else %}text-gray-300 bg-black/50 border-white/10 hover:text-white hover:border-gold{% endif %} border rounded-lg transition-colors">All</button>
+            <button type="button" onclick="document.getElementById('status-filter').value='Pending'; this.form.submit()" class="px-4 py-2 text-sm {% if status_filter == 'Pending' %}bg-gold/20 text-gold border-gold{% else %}text-gray-300 bg-black/50 border-white/10 hover:text-white hover:border-gold{% endif %} border rounded-lg transition-colors">Pending</button>
+            <button type="button" onclick="document.getElementById('status-filter').value='Processing'; this.form.submit()" class="px-4 py-2 text-sm {% if status_filter == 'Processing' %}bg-gold/20 text-gold border-gold{% else %}text-gray-300 bg-black/50 border-white/10 hover:text-white hover:border-gold{% endif %} border rounded-lg transition-colors">Processing</button>
+            <button type="button" onclick="document.getElementById('status-filter').value='Shipped'; this.form.submit()" class="px-4 py-2 text-sm {% if status_filter == 'Shipped' %}bg-gold/20 text-gold border-gold{% else %}text-gray-300 bg-black/50 border-white/10 hover:text-white hover:border-gold{% endif %} border rounded-lg transition-colors">Shipped</button>
+            <button type="submit" class="hidden">Search</button>
+        </div>
+    </form>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="text-xs uppercase tracking-wider text-gray-400 border-b border-white/10">
+                    <th class="px-6 py-4 font-medium">Order ID</th>
+                    <th class="px-6 py-4 font-medium">Date</th>
+                    <th class="px-6 py-4 font-medium">Customer</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium text-right">Total</th>
+                    <th class="px-6 py-4 font-medium text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                {% for order in orders %}
+                <tr class="hover:bg-white/5 transition-colors group">
+                    <td class="px-6 py-4">
+                        <span class="font-medium text-white group-hover:text-gold transition-colors">#ORD-{{ order.id }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-400">{{ order.created_at|date:"M d, Y h:i A" }}</td>
+                    <td class="px-6 py-4">
+                        <p class="text-white">{{ order.first_name }} {{ order.last_name }}</p>
+                        <p class="text-xs text-gray-500">{{ order.email }}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" @click.away="open = false" class="flex items-center gap-2 px-3 py-1 rounded-full text-xs border transition-colors
+                                {% if order.status == 'Pending' %}bg-orange-500/10 border-orange-500/20 text-orange-400 hover:bg-orange-500/20
+                                {% elif order.status == 'Processing' %}bg-blue-500/10 border-blue-500/20 text-blue-400 hover:bg-blue-500/20
+                                {% elif order.status == 'Shipped' %}bg-purple-500/10 border-purple-500/20 text-purple-400 hover:bg-purple-500/20
+                                {% elif order.status == 'Delivered' %}bg-green-500/10 border-green-500/20 text-green-400 hover:bg-green-500/20
+                                {% else %}bg-gray-500/10 border-gray-500/20 text-gray-400 hover:bg-gray-500/20{% endif %}">
+                                {{ order.status }} <i class="ri-arrow-down-s-line"></i>
+                            </button>
+                            
+                            <div x-show="open" x-cloak class="absolute left-0 mt-2 w-32 glass-panel rounded-lg shadow-xl border border-white/10 z-10 overflow-hidden text-xs">
+                                <form method="POST" action="{% url 'dashboard:update_order_status' order.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" name="status" value="Pending" class="w-full text-left px-4 py-2 hover:bg-white/10 text-orange-400">Pending</button>
+                                    <button type="submit" name="status" value="Processing" class="w-full text-left px-4 py-2 hover:bg-white/10 text-blue-400">Processing</button>
+                                    <button type="submit" name="status" value="Shipped" class="w-full text-left px-4 py-2 hover:bg-white/10 text-purple-400">Shipped</button>
+                                    <button type="submit" name="status" value="Delivered" class="w-full text-left px-4 py-2 hover:bg-white/10 text-green-400">Delivered</button>
+                                    <button type="submit" name="status" value="Cancelled" class="w-full text-left px-4 py-2 hover:bg-white/10 text-red-400">Cancelled</button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-white text-right">${{ order.total_price }}</td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="/admin/store/order/{{ order.id }}/change/" class="p-1 text-gray-400 hover:text-white transition-colors" title="View Details"><i class="ri-eye-line text-lg"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <div class="flex flex-col items-center justify-center text-gray-500">
+                            <i class="ri-shopping-bag-3-line text-4xl mb-3"></i>
+                            <p class="text-lg font-medium text-white mb-1">No orders found</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

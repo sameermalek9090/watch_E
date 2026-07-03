@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}COLLECTIONS - WATCH_E{% endblock %}
+
+{% block content %}
+<!-- Collection Header -->
+<div class="bg-black py-32 text-center relative overflow-hidden border-b border-white/10">
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <img src="https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Background" class="w-full h-full object-cover mix-blend-luminosity">
+    </div>
+    <div class="max-w-[1200px] mx-auto px-4 relative z-10 fade-up">
+        <h2 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">THE PINNACLE OF WATCHMAKING</h2>
+        <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 uppercase tracking-[0.1em]">COLLECTIONS</h1>
+        <p class="text-gray-400 font-medium text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+            EXPLORE OUR RANGE OF EXCEPTIONAL TIMEPIECES. FROM TOURBILLON CALIBRES TO CUTTING-EDGE MATERIALS, EACH MODEL REPRESENTS THE ULTIMATE RACING MACHINE ON THE WRIST.
+        </p>
+    </div>
+</div>
+
+<!-- Sticky Filter Bar -->
+<div class="sticky top-[80px] md:top-[153px] z-30 bg-black/90 backdrop-blur-md border-b border-white/10 transition-colors" x-data="{ filtersOpen: false }">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <div class="flex items-center gap-8 overflow-x-auto hide-scrollbar whitespace-nowrap">
+                <a href="?category=" class="text-[10px] font-black uppercase tracking-[0.2em] transition-colors py-5 relative group {% if not current_category %}text-[#E60000]{% else %}text-gray-500 hover:text-white{% endif %}">
+                    ALL WATCHES
+                    <span class="absolute bottom-0 left-0 h-[2px] bg-[#E60000] transition-all duration-300 {% if not current_category %}w-full{% else %}w-0 group-hover:w-full{% endif %}"></span>
+                </a>
+                {% for category in categories %}
+                <a href="?category={{ category.slug }}" class="text-[10px] font-black uppercase tracking-[0.2em] transition-colors py-5 relative group {% if current_category.slug == category.slug %}text-[#E60000]{% else %}text-gray-500 hover:text-white{% endif %}">
+                    {{ category.name }}
+                    <span class="absolute bottom-0 left-0 h-[2px] bg-[#E60000] transition-all duration-300 {% if current_category.slug == category.slug %}w-full{% else %}w-0 group-hover:w-full{% endif %}"></span>
+                </a>
+                {% endfor %}
+            </div>
+            
+            <div class="flex items-center gap-4 border-l border-white/10 pl-6 ml-6">
+                <button @click="filtersOpen = !filtersOpen" class="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white hover:text-[#E60000] transition-colors group">
+                    <i data-feather="sliders" class="w-4 h-4 group-hover:text-[#E60000]"></i> FILTER
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Expandable Filter Panel -->
+    <div x-show="filtersOpen" x-cloak x-collapse class="border-t border-white/10 bg-[#050505]">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div>
+                    <h4 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-6 border-b border-white/10 pb-4">MATERIAL</h4>
+                    <div class="space-y-4">
+                        <label class="flex items-center gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-4 h-4 text-[#E60000] focus:ring-[#E60000] border-white/20 bg-transparent rounded-none focus:ring-offset-0 focus:ring-offset-transparent">
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 group-hover:text-white transition-colors">CARBON TPT®</span>
+                        </label>
+                        <label class="flex items-center gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-4 h-4 text-[#E60000] focus:ring-[#E60000] border-white/20 bg-transparent rounded-none focus:ring-offset-0 focus:ring-offset-transparent">
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 group-hover:text-white transition-colors">TITANIUM</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-6 border-b border-white/10 pb-4">COMPLICATION</h4>
+                    <div class="space-y-4">
+                        <label class="flex items-center gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-4 h-4 text-[#E60000] focus:ring-[#E60000] border-white/20 bg-transparent rounded-none focus:ring-offset-0 focus:ring-offset-transparent">
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 group-hover:text-white transition-colors">TOURBILLON</span>
+                        </label>
+                        <label class="flex items-center gap-4 cursor-pointer group">
+                            <input type="checkbox" class="w-4 h-4 text-[#E60000] focus:ring-[#E60000] border-white/20 bg-transparent rounded-none focus:ring-offset-0 focus:ring-offset-transparent">
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 group-hover:text-white transition-colors">CHRONOGRAPH</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="md:col-span-2 flex items-end justify-end">
+                    <button class="btn-rm-solid">APPLY FILTERS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Grid -->
+<div class="bg-black py-20 min-h-screen">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Results Count -->
+        <div class="mb-10 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 fade-up">
+            SHOWING {{ products.count }} WATCHES
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for product in products %}
+            <!-- RM Card Style -->
+            <a href="{% url 'store:product_detail' product.slug %}" class="group block bg-[#0a0a0a] border border-white/10 p-12 hover:border-[#E60000] transition-all duration-500 relative fade-up overflow-hidden" style="animation-delay: {{ forloop.counter|default:1|add:0 }}00ms;">
+                
+                <div class="absolute inset-0 bg-gradient-to-b from-[#111] to-black opacity-50 group-hover:opacity-0 transition-opacity z-0"></div>
+
+                {% if product.stock == 0 %}
+                <div class="absolute top-6 left-6 z-20">
+                    <span class="bg-[#E60000] text-white px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em]">UNAVAILABLE</span>
+                </div>
+                {% endif %}
+
+                <!-- Product Image -->
+                <div class="h-[400px] flex items-center justify-center mb-10 relative z-10">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain filter drop-shadow-2xl group-hover:scale-110 transition-transform duration-700">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="{{ product.name }}" class="w-full h-full object-contain filter drop-shadow-2xl mix-blend-luminosity group-hover:mix-blend-normal group-hover:scale-110 transition-transform duration-700">
+                    {% endif %}
+                </div>
+
+                <!-- Product Details -->
+                <div class="text-center relative z-20">
+                    <h3 class="text-2xl font-serif font-black text-white mb-2 uppercase tracking-[0.1em] group-hover:text-[#E60000] transition-colors">{{ product.name }}</h3>
+                    <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-6">{{ product.category.name|default:"CALIBRE" }}</p>
+                    
+                    <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0 flex justify-center">
+                        <span class="btn-rm text-[10px]">DISCOVER</span>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <!-- Empty State -->
+            <div class="col-span-1 md:col-span-3 lg:col-span-3 bg-[#0a0a0a] border border-white/10 p-32 text-center">
+                <svg class="w-16 h-16 text-[#E60000] mx-auto mb-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <h3 class="text-3xl font-serif font-black text-white mb-4 tracking-[0.1em] uppercase">NO CALIBRES FOUND</h3>
+                <p class="text-gray-500 font-medium mb-10 max-w-md mx-auto text-sm leading-relaxed">WE COULDN'T FIND ANY TIMEPIECES MATCHING YOUR CURRENT CRITERIA. PLEASE ADJUST YOUR FILTERS.</p>
+                <a href="{% url 'store:product_list' %}" class="btn-rm-solid">CLEAR FILTERS</a>
+            </div>
+            {% endfor %}
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

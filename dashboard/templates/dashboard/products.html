@@ -1,0 +1,135 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Products | Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-serif font-bold text-white mb-2">Products Management</h1>
+        <p class="text-gray-400">Manage your inventory, pricing, and variants.</p>
+    </div>
+    <div class="flex gap-3">
+        <button class="glass-panel px-4 py-2 text-sm text-white hover:text-gold transition-colors flex items-center gap-2 rounded-lg">
+            <i class="ri-filter-3-line"></i> Filters
+        </button>
+        <a href="/admin/store/product/add/" class="bg-gold text-black px-4 py-2 text-sm font-semibold hover:bg-yellow-600 transition-colors flex items-center gap-2 rounded-lg shadow-lg shadow-gold/20">
+            <i class="ri-add-line"></i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="glass-panel rounded-2xl overflow-hidden relative">
+    <form method="GET" action="{% url 'dashboard:products' %}" class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+        <div class="flex items-center bg-black/50 border border-white/10 rounded-lg px-3 py-2 focus-within:border-gold transition-colors w-64">
+            <i class="ri-search-line text-gray-400"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search products..." class="bg-transparent border-none outline-none text-sm text-white ml-2 w-full placeholder-gray-500">
+        </div>
+        
+        <div class="flex gap-2">
+            <span class="text-sm text-gray-400 self-center mr-2">Status:</span>
+            <select name="status" onchange="this.form.submit()" class="bg-black/50 border border-white/10 text-sm text-white rounded-lg px-3 py-2 outline-none focus:border-gold">
+                <option {% if status_filter == 'All Products' %}selected{% endif %}>All Products</option>
+                <option {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                <option {% if status_filter == 'Draft' %}selected{% endif %}>Draft</option>
+                <option {% if status_filter == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+            </select>
+            <button type="submit" class="hidden">Search</button>
+        </div>
+    </form>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="text-xs uppercase tracking-wider text-gray-400 border-b border-white/10">
+                    <th class="px-6 py-4 font-medium w-12"><input type="checkbox" class="accent-gold rounded bg-black border-white/20"></th>
+                    <th class="px-6 py-4 font-medium">Product</th>
+                    <th class="px-6 py-4 font-medium">Category / Brand</th>
+                    <th class="px-6 py-4 font-medium">Price</th>
+                    <th class="px-6 py-4 font-medium">Stock</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                {% for product in products %}
+                <tr class="hover:bg-white/5 transition-colors group">
+                    <td class="px-6 py-4"><input type="checkbox" class="accent-gold rounded bg-black border-white/20"></td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-md bg-white/5 overflow-hidden border border-white/10 flex-shrink-0">
+                                {% if product.images.first %}
+                                    <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-gray-600"><i class="ri-image-line"></i></div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="font-medium text-white group-hover:text-gold transition-colors">{{ product.name }}</p>
+                                <p class="text-xs text-gray-500">SKU: {{ product.slug|slice:":8"|upper }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="text-white">{{ product.category.name }}</p>
+                        <p class="text-xs text-gray-500">{{ product.brand.name }}</p>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-white">${{ product.price }}</td>
+                    <td class="px-6 py-4">
+                        {% if product.stock > 10 %}
+                        <span class="text-green-400">{{ product.stock }} in stock</span>
+                        {% elif product.stock > 0 %}
+                        <span class="text-orange-400">{{ product.stock }} low stock</span>
+                        {% else %}
+                        <span class="text-red-400">Out of stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if product.is_active %}
+                        <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs border border-green-500/20">Active</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs border border-gray-500/20">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="/admin/store/product/{{ product.id }}/change/" class="p-1 text-gray-400 hover:text-white transition-colors" title="Edit"><i class="ri-pencil-line"></i></a>
+                            <a href="{% url 'store:product_detail' product.slug %}" target="_blank" class="p-1 text-gray-400 hover:text-white transition-colors" title="View"><i class="ri-eye-line"></i></a>
+                            <form action="{% url 'dashboard:delete_product' product.id %}" method="POST" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="p-1 text-gray-400 hover:text-red-400 transition-colors" title="Delete" onclick="return confirm('Are you sure you want to delete {{ product.name }}?')"><i class="ri-delete-bin-line"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center">
+                        <div class="flex flex-col items-center justify-center text-gray-500">
+                            <i class="ri-box-3-line text-4xl mb-3"></i>
+                            <p class="text-lg font-medium text-white mb-1">No products found</p>
+                            <p class="text-sm">Get started by adding your first product to the inventory.</p>
+                            <a href="/admin/store/product/add/" class="mt-4 bg-gold text-black px-4 py-2 text-sm font-semibold hover:bg-yellow-600 transition-colors rounded-lg">
+                                Add Product
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if products %}
+    <div class="p-4 border-t border-white/5 flex items-center justify-between">
+        <p class="text-sm text-gray-400">Showing <span class="text-white font-medium">1</span> to <span class="text-white font-medium">{{ products.count }}</span> of <span class="text-white font-medium">{{ products.count }}</span> results</p>
+        <div class="flex items-center gap-1">
+            <button class="p-2 rounded-lg bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-50"><i class="ri-arrow-left-s-line"></i></button>
+            <button class="w-8 h-8 rounded-lg bg-gold text-black font-medium flex items-center justify-center">1</button>
+            <button class="p-2 rounded-lg bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white transition-colors"><i class="ri-arrow-right-s-line"></i></button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

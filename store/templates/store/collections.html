@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}COLLECTIONS | WATCH_E{% endblock %}
+
+{% block content %}
+<div class="bg-black min-h-screen py-16 md:py-24 border-t border-white/5">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-16 border-b border-white/10 pb-8 text-center fade-up">
+            <p class="text-[#E60000] text-[10px] font-black uppercase tracking-[0.4em] mb-4">THE PINNACLE OF WATCHMAKING</p>
+            <h1 class="text-4xl md:text-6xl font-serif text-white uppercase tracking-wider">FEATURED COLLECTIONS</h1>
+            <p class="text-gray-500 mt-4 text-xs tracking-widest uppercase">EXPLORE OUR CURATED DESIGN LINES ENGINEERED FOR EXTREMES.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {% for coll in collections %}
+            <a href="{% url 'store:product_list' %}?category={{ coll.slug }}" class="group block bg-[#050505] border border-white/10 p-8 hover:border-[#E60000] transition-all duration-500 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-[#111] to-black opacity-50 transition-opacity"></div>
+                <div class="h-80 flex items-center justify-center relative z-10 overflow-hidden mb-8">
+                    {% if coll.image %}
+                    <img src="{{ coll.image.url }}" alt="{{ coll.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter drop-shadow-2xl">
+                    {% else %}
+                    <img src="https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="{{ coll.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter drop-shadow-2xl mix-blend-luminosity">
+                    {% endif %}
+                </div>
+                <div class="relative z-20 text-center">
+                    <h3 class="text-2xl font-serif font-black text-white uppercase tracking-wider mb-2 group-hover:text-[#E60000] transition-colors">{{ coll.name }}</h3>
+                    <p class="text-[9px] text-[#E60000] font-black uppercase tracking-[0.2em] mb-6">EXPLORE RANGE</p>
+                    <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0 flex justify-center">
+                        <span class="btn-rm text-[10px]">DISCOVER</span>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="col-span-3 text-center py-20 bg-[#050505] border border-white/10">
+                <p class="text-gray-500 uppercase tracking-widest text-sm">NO COLLECTIONS FOUND.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

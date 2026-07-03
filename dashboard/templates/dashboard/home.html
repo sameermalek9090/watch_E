@@ -1,0 +1,297 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Admin Dashboard | Watch_E{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-serif font-bold text-white mb-2">Dashboard Overview</h1>
+        <p class="text-gray-400">Welcome back, {{ request.user.username }}. Here's what's happening with your store today.</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:export_orders_csv' %}" class="glass-panel px-4 py-2 text-sm text-white hover:text-gold transition-colors flex items-center gap-2 rounded-lg">
+            <i class="ri-download-cloud-2-line"></i> Export Report
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Sales -->
+    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute -right-6 -top-6 w-24 h-24 bg-gold/10 rounded-full blur-xl group-hover:bg-gold/20 transition-all duration-500"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-gray-400 text-sm font-medium mb-1">Total Sales</p>
+                <h3 class="text-3xl font-bold text-white">${{ total_sales|default:"0.00" }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/20 to-gold/5 flex items-center justify-center border border-gold/20">
+                <i class="ri-money-dollar-circle-line text-2xl text-gold"></i>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm relative z-10">
+            <span class="text-green-400 flex items-center gap-1"><i class="ri-arrow-up-line"></i> 12.5%</span>
+            <span class="text-gray-500">vs last month</span>
+        </div>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl group-hover:bg-blue-500/20 transition-all duration-500"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-gray-400 text-sm font-medium mb-1">Total Orders</p>
+                <h3 class="text-3xl font-bold text-white">{{ total_orders }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center border border-blue-500/20">
+                <i class="ri-shopping-bag-3-line text-2xl text-blue-400"></i>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm relative z-10">
+            <span class="text-green-400 flex items-center gap-1"><i class="ri-arrow-up-line"></i> 5.2%</span>
+            <span class="text-gray-500">vs last month</span>
+        </div>
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute -right-6 -top-6 w-24 h-24 bg-orange-500/10 rounded-full blur-xl group-hover:bg-orange-500/20 transition-all duration-500"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-gray-400 text-sm font-medium mb-1">Pending Orders</p>
+                <h3 class="text-3xl font-bold text-white">{{ pending_orders }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500/20 to-orange-500/5 flex items-center justify-center border border-orange-500/20">
+                <i class="ri-time-line text-2xl text-orange-400"></i>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm relative z-10">
+            <span class="text-red-400 flex items-center gap-1"><i class="ri-arrow-down-line"></i> 2.1%</span>
+            <span class="text-gray-500">vs last month</span>
+        </div>
+    </div>
+
+    <!-- Total Users -->
+    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute -right-6 -top-6 w-24 h-24 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all duration-500"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-gray-400 text-sm font-medium mb-1">Total Users</p>
+                <h3 class="text-3xl font-bold text-white">{{ total_users }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center border border-purple-500/20">
+                <i class="ri-group-line text-2xl text-purple-400"></i>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm relative z-10">
+            <span class="text-green-400 flex items-center gap-1"><i class="ri-arrow-up-line"></i> 18.3%</span>
+            <span class="text-gray-500">vs last month</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-2 glass-panel p-6 rounded-2xl">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-white">Revenue Analytics</h3>
+            <select class="bg-white/5 border border-white/10 text-sm text-gray-300 rounded px-2 py-1 outline-none focus:border-gold">
+                <option>This Year</option>
+                <option>Last Year</option>
+            </select>
+        </div>
+        <div class="h-72 w-full">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+    <div class="glass-panel p-6 rounded-2xl">
+        <h3 class="text-lg font-semibold text-white mb-6">Sales by Category</h3>
+        <div class="h-64 w-full flex items-center justify-center">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders & Top Products -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Recent Orders -->
+    <div class="lg:col-span-2 glass-panel rounded-2xl overflow-hidden">
+        <div class="p-6 border-b border-white/5 flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-white">Recent Orders</h3>
+            <a href="{% url 'dashboard:orders' %}" class="text-sm text-gold hover:text-white transition-colors">View All</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-white/5 text-xs uppercase tracking-wider text-gray-400">
+                        <th class="px-6 py-4 font-medium">Order ID</th>
+                        <th class="px-6 py-4 font-medium">Customer</th>
+                        <th class="px-6 py-4 font-medium">Date</th>
+                        <th class="px-6 py-4 font-medium">Status</th>
+                        <th class="px-6 py-4 font-medium text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                    {% for order in recent_orders %}
+                    <tr class="hover:bg-white/5 transition-colors group">
+                        <td class="px-6 py-4 font-medium text-white group-hover:text-gold transition-colors">#ORD-{{ order.id }}</td>
+                        <td class="px-6 py-4">{{ order.first_name }} {{ order.last_name }}</td>
+                        <td class="px-6 py-4">{{ order.created_at|date:"M d, Y" }}</td>
+                        <td class="px-6 py-4">
+                            {% if order.status == 'Pending' %}
+                            <span class="px-2 py-1 bg-orange-500/20 text-orange-400 rounded-full text-xs border border-orange-500/20">Pending</span>
+                            {% elif order.status == 'Shipped' %}
+                            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs border border-blue-500/20">Shipped</span>
+                            {% elif order.status == 'Delivered' %}
+                            <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs border border-green-500/20">Delivered</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs border border-gray-500/20">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right font-medium text-white">${{ order.total_price }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">No recent orders found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Top Products -->
+    <div class="glass-panel rounded-2xl p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-white">Top Selling</h3>
+            <button class="text-gray-400 hover:text-white"><i class="ri-more-2-fill"></i></button>
+        </div>
+        <div class="space-y-4">
+            {% for product in top_products %}
+            <div class="flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-lg bg-white/5 overflow-hidden border border-white/10 flex-shrink-0">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-600"><i class="ri-image-line"></i></div>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate group-hover:text-gold transition-colors">{{ product.name }}</p>
+                    <p class="text-xs text-gray-500 truncate">{{ product.category.name }}</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                    <p class="text-sm font-medium text-white">${{ product.price }}</p>
+                    <p class="text-xs text-green-400">Stock: {{ product.stock }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 text-center py-4">No products found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart.js Configuration
+        Chart.defaults.color = '#9ca3af';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        // Revenue Chart
+        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+        const gradient = ctxRev.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(212, 175, 55, 0.5)');   
+        gradient.addColorStop(1, 'rgba(212, 175, 55, 0.0)');
+
+        new Chart(ctxRev, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: [12500, 15000, 18000, 14000, 22000, 25000, 28000, 26000, 30000, 35000, 40000, 45000], // Mock Data
+                    borderColor: '#D4AF37',
+                    backgroundColor: gradient,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#111',
+                    pointBorderColor: '#D4AF37',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 17, 17, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#D4AF37',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                        ticks: { callback: function(value) { return '$' + value / 1000 + 'k'; } }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false }
+                    }
+                }
+            }
+        });
+
+        // Category Chart (Doughnut)
+        const ctxCat = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctxCat, {
+            type: 'doughnut',
+            data: {
+                labels: ['Automatic', 'Chronograph', 'Quartz', 'Tourbillon'],
+                datasets: [{
+                    data: [45, 25, 20, 10], // Mock Data
+                    backgroundColor: [
+                        '#D4AF37', // Gold
+                        '#1f2937', // Gray
+                        '#4b5563', // Lighter Gray
+                        '#ffffff'  // White
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 17, 17, 0.9)',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) { return ' ' + context.label + ': ' + context.raw + '%'; }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
