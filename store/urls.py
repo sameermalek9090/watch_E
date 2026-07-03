@@ -4,17 +4,17 @@ from . import views, api_views
 app_name = 'store'
 
 urlpatterns = [
-    path('', views.frontend_index, name='home'),
-    path('products/', views.frontend_index, name='product_list'),
-    path('collections/', views.frontend_index, name='collections'),
-    path('products/<slug:slug>/', views.frontend_index, name='product_detail'),
-    path('cart/', views.frontend_index, name='cart'),
+    path('', views.home, name='home'),
+    path('products/', views.product_list, name='product_list'),
+    path('collections/', views.collections, name='collections'),
+    path('products/<slug:slug>/', views.product_detail, name='product_detail'),
+    path('cart/', views.cart, name='cart'),
     path('cart/add/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
     path('cart/update/<int:product_id>/', views.update_cart, name='update_cart'),
     path('cart/remove/<int:product_id>/', views.remove_from_cart, name='remove_from_cart'),
-    path('checkout/', views.frontend_index, name='checkout'),
-    path('about/', views.frontend_index, name='about'),
-    path('contact/', views.frontend_index, name='contact'),
+    path('checkout/', views.checkout, name='checkout'),
+    path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
 
     # API endpoints
     path('api/products/', api_views.api_product_list, name='api_product_list'),
