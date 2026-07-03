@@ -22,7 +22,9 @@
                     <div class="w-full max-w-[600px] h-full max-h-[700px] relative mb-10 fade-up">
                         {% if product.images.all %}
                             {% for image in product.images.all %}
+                            {% if image.image %}
                             <img src="{{ image.image.url }}" alt="{{ product.name }}" class="absolute inset-0 w-full h-full object-contain filter drop-shadow-2xl transition-opacity duration-500" x-show="activeImage === {{ forloop.counter0 }}">
+                            {% endif %}
                             {% endfor %}
                         {% else %}
                             <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="{{ product.name }}" class="w-full h-full object-contain filter drop-shadow-2xl mix-blend-luminosity">
@@ -33,9 +35,11 @@
                     {% if product.images.count > 1 %}
                     <div class="flex justify-center gap-6 fade-up" style="animation-delay: 0.2s;">
                         {% for image in product.images.all %}
+                        {% if image.image %}
                         <button @click="activeImage = {{ forloop.counter0 }}" class="w-20 h-20 border transition-all duration-300 bg-black" :class="activeImage === {{ forloop.counter0 }} ? 'border-[#E60000]' : 'border-white/10 hover:border-white/30'">
                             <img src="{{ image.image.url }}" class="w-full h-full object-contain p-2">
                         </button>
+                        {% endif %}
                         {% endfor %}
                     </div>
                     {% endif %}
